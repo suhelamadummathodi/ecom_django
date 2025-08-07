@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-5">
+    <img src="{{ product.image }}" class="img-fluid">
+  </div>
+  <div class="col-md-7">
+    <h2>{{ product.name }}</h2>
+    <p class="lead">₹{{ product.price }}</p>
+    <p>{{ product.description }}</p>
+    <a href="{% url 'add_to_cart' product.pk %}" class="btn btn-success">Add to Cart</a>
+  </div>
+</div>
+<div class="row mt-4">
+  <div class="col-md-12">
+    <h3>Reviews</h3>
+    {% for review in reviews %}
+      <div class="card mb-2">
+        <div class="card-body">
+          <h5 class="card-title">{{ review.title }}</h5>
+          <p class="card-text">{{ review.content }}</p>
+          {% if review.images.all %}
+            <div class="review-images">
+              {% for image in review.images.all %}
+                <img src="{{ image.image.url }}" class="img-thumbnail" style="max-width: 100px; max-height: 100px;">
+              {% endfor %}
+            </div>
+          {% endif %}
+          <p class="card-text"><small class="text-muted">Rating: {{ review.rating }}/5</small></p>
+        </div>
+      </div>
+    {% empty %}
+      <p>No reviews yet.</p>
+    {% endfor %}
+  </div>
+  <div class="col-md-12 mt-4">
+    <h3>Add a Review</h3>
+    <form method="post" action="{% url 'add_review' product.pk %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <label for="images">Upload Images:</label>
+      <input type="file" name="images" multiple accept="image/*">
+      <button type="submit" class="btn btn-primary">Submit Review</button>
+    </form>
+{% endblock %}
